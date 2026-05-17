@@ -1,6 +1,8 @@
 # Flaky Test Report
 
-**Name:** Lastname, Firstname
+**Name:** 
+Andrejs Sizovs, 
+Dmitry Savelyev
 
 ## Flaky Test 1
 
@@ -35,8 +37,7 @@ Add a BeforeEach and AfterEach hook that deletes the shared file before and afte
 Race condition. Both threads use the same betting service at the same time and place bets.
 Example: Thread 1 reads file, thread 2 reads the same file. Thread 2 makes and edit and overwrites file. Thread 1 makes edit and overwrites file, discarding changes made by thread 2.
 
-**Note**
-This test did not pass even once. However, as the description states there are exactly 5 flaky tests, I assume this was supposed to be one of them. However, it failed in 100/100 cases. 
+
 
 **Fix:**
 Add `@Synchronized` decorator to `FileBettingService.placeBet` method. That ensures that only one thread at a time can run placeBet on the same FileBettingService instance.
@@ -60,3 +61,7 @@ Before every test `resetBets()` is called due to @BeforeTest decorator. That, ho
 
 **Fix:**
 Reset cachedResult to null inside BettingService.clear().
+
+
+# Note
+Reported flaky tests 3-5 failed in 100% of runs. However, as the description states there are exactly 5 flaky tests, I assume they were supposed to be the flaky tests. I can imagine situations where they could pass theoretically. However, they failed in 100/100 cases. 
