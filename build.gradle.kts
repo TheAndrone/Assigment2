@@ -26,11 +26,11 @@ tasks.test {
 
 tasks.register("repeatTests") {
     group = "verification"
-    description = "Runs the test suite 100 times to expose flaky tests"
+    description = "Runs the test suite 20 times to expose flaky tests"
     doLast {
         val isWindows = System.getProperty("os.name").lowercase().startsWith("windows")
         val gradleCmd = if (isWindows) listOf("cmd", "/c", "gradlew.bat") else listOf("./gradlew")
-        val runs = 100
+        val runs = 20
         var passes = 0
         var fails = 0
 

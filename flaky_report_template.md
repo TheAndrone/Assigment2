@@ -19,7 +19,7 @@ A better fix would be scoring by fair play (need yellow and red card history) or
 
 ## Flaky Test 2
 
-**Test name:** `de.seuhd.worldcup.WorldCupTest#fresh service has no bets`
+**Test name:** `de.seuhd.worldcup.FileBettingServiceTest#fresh service has no bet`
 
 **Root cause:**
 `save bets to the shared file` test saves 3 bets to a shared bet file. But `fresh service has no bets` test checks if a freshly created bet file has no bets. Both tests are executed in random order. If `fresh service has no bets` is executed after saving bets, the shared file will not be empty, and test fails.
@@ -29,12 +29,17 @@ Add a BeforeEach and AfterEach hook that deletes the shared file before and afte
 
 ## Flaky Test 3
 
-**Test name:** `fully.qualified.ClassName#methodName`
+**Test name:** `de.seuhd.worldcup.FileBettingServiceTest#test file betting with threads`
 
 **Root cause:**
+Race condition. Both threads use the same betting service at the same time and place bets.
+Example: Thread 1 reads file, thread 2 reads the same file. Thread 2 makes and edit and overwrites file. Thread 1 makes edit and overwrites file, discarding changes made by thread 2.
 
+**Note**
+This test did not pass even once. However, as the description states there are exactly 5 flaky tests, I assume this was supposed to be one of them. However, it failed in 100/100 cases. 
 
 **Fix:**
+Add `@Synchronized` decorator to `FileBettingService.placeBet` method. That ensures that only one thread at a time can run placeBet on the same FileBettingService instance.
 
 ## Flaky Test 4
 
