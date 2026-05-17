@@ -36,15 +36,19 @@ class FileBettingServiceTest {
 
     companion object {
         // PID makes the filename unique per JVM launch.
-        val SHARED_BET_FILE = File(
+        val SHARED_BET_FILE1 = File(
             System.getProperty("java.io.tmpdir"),
-            "worldcup-shared-bets-${ProcessHandle.current().pid()}.txt"
+            "worldcup-shared-bets1-${ProcessHandle.current().pid()}.txt"
+        )
+        val SHARED_BET_FILE2 = File(
+            System.getProperty("java.io.tmpdir"),
+            "worldcup-shared-bets2-${ProcessHandle.current().pid()}.txt"
         )
     }
 
     @Test
     fun `save bets to the shared file`() {
-        val service = FileBettingService(SHARED_BET_FILE)
+        val service = FileBettingService(SHARED_BET_FILE1)
         service.placeBet(Bet(1, Prediction.HOME_WIN))
         service.placeBet(Bet(2, Prediction.DRAW))
         service.placeBet(Bet(3, Prediction.AWAY_WIN))
@@ -54,7 +58,7 @@ class FileBettingServiceTest {
 
     @Test
     fun `fresh service has no bets`() {
-        val service = FileBettingService(SHARED_BET_FILE)
+        val service = FileBettingService(SHARED_BET_FILE2)
         assertEquals(0, service.getBets().size)
     }
 }

@@ -7,21 +7,25 @@
 **Test name:** `de.seuhd.worldcup.WorldCupTest#standings are stable when multiple teams tie on all criteria`
 
 **Root cause:**
-<!-- Explain precisely why the test fails intermittently. What non-deterministic or shared
-     state makes its outcome depend on execution order, timing, or environment? -->
+
+Teams are ranked based on points and goal difference, and goals scored. The code sorts entries of an IdentityHashMap. If all criteria are the same, then entry that was first in IdentityHashMap will remain the first, which is non-deterministic. Sometimes the order is as expected, sometimes not.
 
 **Fix:**
-<!-- Describe what you changed in the code and why your change eliminates the root cause
-     rather than merely hiding the symptom. -->
+
+I added another sorting criteria - team name. If points, GD and goals scored are the same, then teams get sorted by their names alphabetically.
+This makes the sorting deterministic, hence the flaky test is fixed.
+A better fix would be scoring by fair play (need yellow and red card history) or by FIFA ranking, which would need too many changes here.
+
 
 ## Flaky Test 2
 
-**Test name:** `de.seuhd.worldcup.WorldCupTest#fresh service has no bets()`
+**Test name:** `de.seuhd.worldcup.WorldCupTest#fresh service has no bets`
 
 **Root cause:**
-
+`save bets to the shared file` test saves 3 bets to a shared bet file. But `fresh service has no bets` test checks if a freshly created bet file has no bets. Both tests are executed in random order. If `fresh service has no bets` is executed after saving bets, the shared file will not be empty, and test fails.
 
 **Fix:**
+Use different shared files for each of the tests. 
 
 ## Flaky Test 3
 
