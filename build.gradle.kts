@@ -1,0 +1,78 @@
+plugins {
+    kotlin("jvm") version "2.3.20"
+    kotlin("plugin.serialization") version "2.3.20"
+    application
+}
+
+group = "de.seuhd"
+version = "1.0-SNAPSHOT"
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation(kotlin("test"))
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.10.0")
+}
+
+application {
+    mainClass.set("de.seuhd.worldcup.MainKt")
+}
+
+tasks.test {
+    useJUnitPlatform()
+}
+
+tasks.register("repeatTests") {
+    group = "verification"
+    description = "Runs the test suite 100 times to expose flaky tests"
+    doLast {
+        val isWindows = System.getProperty("os.name").lowercase().startsWith("windows")
+        val gradleCmd = if (isWindows) listOf("cmd", "/c", "gradlew.bat") else listOf("./gradlew")
+        val runs = 100
+        var passes = 0
+        var fails = 0
+
+        val failCounts = linkedMapOf<String, Int>()
+
+        repeat(runs) { i ->
+            val process = ProcessBuilder(gradleCmd + listOf("test", "--rerun-tasks"))
+                .directory(projectDir)
+                .redirectErrorStream(true)
+                .start()
+
+            val output = process.inputStream.bufferedReader().readLines()
+            val exitCode = process.waitFor()
+
+            val label = if (exitCode == 0) {
+                passes++
+                "PASS"
+            } else {
+                fails++
+                "FAIL"
+            }
+
+            val failedThisRun = output
+                .filter { " FAILED" in it && " > " in it }
+                .map { it.substringAfter(" > ").removeSuffix(" FAILED").trim() }
+
+            println("Run ${i + 1}: $label")
+            failedThisRun.forEach { testName ->
+                failCounts[testName] = failCounts.getOrDefault(testName, 0) + 1
+                println("  FAILED: $testName")
+            }
+            println()
+        }
+
+        println("Summary: $passes/$runs passed, $fails/$runs failed")
+        println("Flaky tests:")
+
+        failCounts
+            .filterValues { it in 1 until runs }
+            .forEach { (testName, count) ->
+                println(" - $testName (failed $count/$runs times)")
+            }
+    }
+}
+
