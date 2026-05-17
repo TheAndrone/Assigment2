@@ -19,6 +19,7 @@ object StandingsService {
      * score contribute; null scores are unplayed matches.
      *
      * Sort order: points, then goal difference, then goals scored, all descending.
+     * Remaining ties are broken alphabetically by team name.
      */
     fun calculate(group: Group): List<TableEntry> {
         data class Acc(var points: Int = 0, var goalsFor: Int = 0, var goalsAgainst: Int = 0)
@@ -57,6 +58,7 @@ object StandingsService {
                 compareByDescending<TableEntry> { it.points }
                     .thenByDescending { it.goalDiff }
                     .thenByDescending { it.goalsFor }
+                    .thenBy { it.team.name }
             )
     }
 }
