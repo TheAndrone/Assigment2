@@ -25,7 +25,7 @@ A better fix would be scoring by fair play (need yellow and red card history) or
 `save bets to the shared file` test saves 3 bets to a shared bet file. But `fresh service has no bets` test checks if a freshly created bet file has no bets. Both tests are executed in random order. If `fresh service has no bets` is executed after saving bets, the shared file will not be empty, and test fails.
 
 **Fix:**
-Use different shared files for each of the tests. 
+Add a BeforeEach and AfterEach hook that deletes the shared file before and after each test. This ensures that each test starts with a fresh shared file, and there are no dependencies between tests.
 
 ## Flaky Test 3
 

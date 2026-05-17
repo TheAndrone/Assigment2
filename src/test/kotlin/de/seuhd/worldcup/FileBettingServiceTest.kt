@@ -1,6 +1,8 @@
 package de.seuhd.worldcup
 
 import java.io.File
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
 import kotlin.io.path.createTempFile
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -10,6 +12,16 @@ import org.junit.jupiter.api.TestMethodOrder
 /** Tests for [FileBettingService]. */
 @TestMethodOrder(MethodOrderer.Random::class)
 class FileBettingServiceTest {
+
+    @BeforeEach
+    fun cleanBeforeEachTest() {
+        SHARED_BET_FILE.delete()
+    }
+
+    @AfterEach
+    fun cleanAfterEachTest() {
+        SHARED_BET_FILE.delete()
+    }
 
     @Test
     fun `test file betting with threads`() {
@@ -36,19 +48,16 @@ class FileBettingServiceTest {
 
     companion object {
         // PID makes the filename unique per JVM launch.
-        val SHARED_BET_FILE1 = File(
+        val SHARED_BET_FILE = File(
             System.getProperty("java.io.tmpdir"),
-            "worldcup-shared-bets1-${ProcessHandle.current().pid()}.txt"
+            "worldcup-shared-bets-${ProcessHandle.current().pid()}.txt"
         )
-        val SHARED_BET_FILE2 = File(
-            System.getProperty("java.io.tmpdir"),
-            "worldcup-shared-bets2-${ProcessHandle.current().pid()}.txt"
-        )
+
     }
 
     @Test
     fun `save bets to the shared file`() {
-        val service = FileBettingService(SHARED_BET_FILE1)
+        val service = FileBettingService(SHARED_BET_FILE)
         service.placeBet(Bet(1, Prediction.HOME_WIN))
         service.placeBet(Bet(2, Prediction.DRAW))
         service.placeBet(Bet(3, Prediction.AWAY_WIN))
@@ -58,7 +67,7 @@ class FileBettingServiceTest {
 
     @Test
     fun `fresh service has no bets`() {
-        val service = FileBettingService(SHARED_BET_FILE2)
+        val service = FileBettingService(SHARED_BET_FILE)
         assertEquals(0, service.getBets().size)
     }
 }
