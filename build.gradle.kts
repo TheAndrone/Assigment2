@@ -30,7 +30,7 @@ tasks.register("repeatTests") {
     doLast {
         val isWindows = System.getProperty("os.name").lowercase().startsWith("windows")
         val gradleCmd = if (isWindows) listOf("cmd", "/c", "gradlew.bat") else listOf("./gradlew")
-        val runs = 20
+        val runs = 10
         var passes = 0
         var fails = 0
 

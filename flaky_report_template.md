@@ -53,9 +53,10 @@ Replace real network access with a fake fetcher that returns a local json as an 
 
 ## Flaky Test 5
 
-**Test name:** `fully.qualified.ClassName#methodName`
+**Test name:** `de.seuhd.worldcup.WorldCupTest#evaluate returns zero when no bets are placed`
 
 **Root cause:**
-
+Before every test `resetBets()` is called due to @BeforeTest decorator. That, however, does not clear the `BettingService.cachedResult`. After some tests are executed, the cachedResult is left in a stale state and it does not correspond to the empty state.
 
 **Fix:**
+Reset cachedResult to null inside BettingService.clear().
