@@ -79,27 +79,19 @@ object BettingService {
      *     exact scores do not (or no score prediction was provided).
      *   - 0 points if the predicted outcome is wrong or the match has not been played.
      */
-    fun evaluateBonus(matches: List<Match>): Int {
-        var total = 0
-        for (match in matches) {
-            if (match.homeScore == null || match.awayScore == null) {
-                continue
-            }
-            val home = match.homeScore
-            val away = match.awayScore
-            if (!bets.containsKey(match.matchId)) {
-                continue
-            }
-            val bet = bets.getValue(match.matchId)
+    fun evaluateBonus(matches: List<Match>): Int =
+        matches.sumOf { match ->
+            val bet = bets[match.matchId] ?: return@sumOf 0
 
-            if (bet.predictedHomeScore == home && bet.predictedAwayScore == away) {
-                total += 3
-            } else if (bet.prediction == Prediction.outcomeOf(home, away)) {
-                total += 1
+            val actualHome = match.homeScore ?: return@sumOf 0
+            val actualAway = match.awayScore ?: return@sumOf 0
+
+            when {
+                bet.predictedHomeScore == actualHome && bet.predictedAwayScore == actualAway -> 3
+                bet.prediction == Prediction.outcomeOf(actualHome, actualAway) -> 1
+                else -> 0
             }
         }
-        return total
-    }
 
     /**
      * Remove the bet for [matchId]. Does nothing if no bet exists for that match.
@@ -116,10 +108,7 @@ object BettingService {
      * exists; throws [IllegalArgumentException] if no bet is found for that match.
      */
     fun changeBet(bet: Bet) {
-        if (!bets.containsKey(bet.matchId)) {
-            throw IllegalArgumentException("No bet found for matchId ${bet.matchId}")
-        }
-        bets[bet.matchId] = bet
+        bets.replace(bet.matchId, bet) ?: throw IllegalArgumentException("Bet does not exist")
         cachedResult = null
     }
 
