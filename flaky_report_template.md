@@ -43,12 +43,13 @@ Add `@Synchronized` decorator to `FileBettingService.placeBet` method. That ensu
 
 ## Flaky Test 4
 
-**Test name:** `fully.qualified.ClassName#methodName`
+**Test name:** `de.seuhd.worldcup.WorldCupTest#load json from network`
 
 **Root cause:**
-
+The test performs a real network request and depends on external connectivity. It fails when latency exceeds 300ms.
 
 **Fix:**
+Replace real network access with a fake fetcher that returns a local json as an InputStream.
 
 ## Flaky Test 5
 
